@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<title>ZarLab 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111c2e;--panel2:#17253b;--line:#263a56;--txt:#f4f7ff;--muted:#91a2bd;--a:#50b3ff;--b:#8867ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c4771 0,transparent 48%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom)}
+body.violet{--a:#b18aff;--b:#ed65b5;background:radial-gradient(ellipse at 50% -15%,#50306d 0,transparent 48%),#100b1d}
+body.green{--a:#42dfad;--b:#12a99b;background:radial-gradient(ellipse at 50% -15%,#145447 0,transparent 48%),#071713}
+.app{max-width:620px;margin:auto;padding:18px 0 32px}
+header{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 22px}.brand{display:flex;align-items:center;gap:11px}.logo{height:44px;width:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,var(--a),var(--b));font-size:25px;box-shadow:0 8px 25px #0006}
+h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.5px}.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.iconbtn{height:41px;width:41px;border:1px solid var(--line);border-radius:13px;background:#ffffff0a;color:var(--txt);font-size:18px}
+.eyebrow{text-align:center;color:var(--a);font-size:10px;letter-spacing:2.4px;font-weight:850;margin:0 0 8px}h2{text-align:center;font-size:25px;letter-spacing:-.8px;margin:0 0 5px}.sub{text-align:center;color:var(--muted);font-size:12px;margin:0}
+.stage{height:290px;margin:21px 0 12px;position:relative;overflow:hidden;border:1px solid #ffffff16;border-radius:25px;background:radial-gradient(ellipse at 50% 60%,#23466a66,transparent 57%),linear-gradient(145deg,#ffffff0d,#ffffff02);box-shadow:inset 0 1px #ffffff0c,0 18px 45px #0003}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage-note{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#9fb0c9;font-size:10px;letter-spacing:.7px;pointer-events:none}
+.total{display:flex;justify-content:center;align-items:baseline;gap:9px;margin:9px 0 17px}.total span{font-size:11px;color:var(--muted);letter-spacing:.7px}.total strong{font-size:34px;letter-spacing:-1px}
+.panel{border:1px solid var(--line);border-radius:19px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#17253bee,#101a2bee);box-shadow:0 10px 28px #0002}
+.ptitle{margin:0 0 12px;color:var(--muted);font-size:10px;letter-spacing:1.6px;font-weight:850}
+.types{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.type{min-width:0;padding:10px 2px 8px;border:1px solid var(--line);border-radius:12px;background:#ffffff05;color:var(--muted);font-size:13px;font-weight:850}.type small{display:block;font-size:9px;margin-top:4px;font-weight:600}.type.active{color:white;border-color:var(--a);background:color-mix(in srgb,var(--a) 19%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 24%,transparent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.counter{display:flex;align-items:center;gap:14px}.counter button{width:35px;height:35px;border:1px solid var(--line);border-radius:11px;background:#ffffff09;color:white;font-size:20px}.counter b{font-size:18px;min-width:15px;text-align:center}.hint{font-size:11px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin:16px 0}.roll{border:0;border-radius:15px;padding:16px;background:linear-gradient(110deg,var(--a),var(--b));color:white;font-size:15px;font-weight:900;letter-spacing:.4px;box-shadow:0 9px 24px color-mix(in srgb,var(--a) 28%,transparent)}.roll:disabled{opacity:.65}.shake{border:1px solid var(--line);border-radius:15px;background:#ffffff0a;color:white;padding:0 15px;font-weight:750}
+.history-head{display:flex;align-items:center;justify-content:space-between}.clear{border:0;background:none;color:var(--a);font-size:10px;font-weight:800}.history{display:grid;gap:7px}.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 11px;border:1px solid #ffffff0d;border-radius:11px;background:#ffffff06;font-size:11px}.item span{color:var(--muted)}.item b{text-align:right;font-size:12px}.empty{text-align:center;color:var(--muted);font-size:11px;padding:11px}
+select{background:#1b2b43;color:white;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:11px}footer{text-align:center;color:#66758d;font-size:9px;margin-top:21px;letter-spacing:.7px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#20344e;color:white;padding:10px 15px;border-radius:12px;font-size:12px;z-index:5;transition:.25s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:380px){.stage{height:255px}.types{gap:4px}.type{font-size:11px}.panel{padding:13px}}
+
+.premium-card{position:relative;overflow:hidden;border:1px solid #b98b48;border-radius:19px;padding:16px;margin:13px 0;background:radial-gradient(ellipse at 90% 0%,#9b6b2c38,transparent 48%),linear-gradient(145deg,#292238,#151a2b);box-shadow:0 12px 30px #0003}
+.premium-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.premium-mark{display:inline-flex;align-items:center;gap:7px;color:#f3c77b;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.premium-card h3{font-size:19px;margin:8px 0 5px}.premium-card p{font-size:11px;line-height:1.5;color:#c0c5d2;margin:0}
+.premium-open{border:1px solid #c99b56;border-radius:12px;padding:10px 13px;background:linear-gradient(110deg,#d5a65b,#8e5d2a);color:#17121d;font-weight:900;font-size:11px;margin-top:13px}
+.premium-modal{display:none;position:fixed;inset:0;z-index:20;background:#030712d9;backdrop-filter:blur(8px);padding:20px;align-items:center;justify-content:center}
+.premium-modal.show{display:flex}.premium-box{width:min(100%,420px);border:1px solid #b98b48;border-radius:22px;padding:20px;background:linear-gradient(150deg,#252039,#101827);box-shadow:0 24px 70px #0009}
+.premium-box h3{font-size:22px;margin:8px 0}.premium-list{display:grid;gap:10px;margin:17px 0}.premium-list div{font-size:12px;color:#e4e7ef}.premium-list b{color:#f3c77b;margin-right:7px}
+.premium-close{float:right;border:1px solid #ffffff24;background:#ffffff0a;color:white;border-radius:10px;width:34px;height:34px;font-size:18px}
+.premium-buy{width:100%;border:0;border-radius:13px;padding:14px;background:#b98b48;color:#17121d;font-weight:900;font-size:12px;opacity:.65}
+.premium-foot{font-size:10px!important;color:#9aa8bc!important;margin-top:10px!important}
+
+
+.skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skin-btn{border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:var(--txt);padding:10px 7px;font-size:11px;font-weight:800;text-align:left}
+.skin-btn .swatch{display:block;height:28px;border-radius:8px;margin-bottom:7px;border:1px solid #ffffff35}
+.skin-btn small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.skin-btn.active{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.skin-btn.locked{border-color:#8d6b3d}
+.sound-options{display:flex;gap:7px;flex-wrap:wrap}
+.sound-choice{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#ffffff08;color:var(--txt);font-size:11px;font-weight:750}
+.sound-choice.active{border-color:var(--a);background:color-mix(in srgb,var(--a) 18%,transparent)}
+.premium-state{font-size:10px;color:#f3c77b;margin-top:8px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">⚄</div><div><h1>ZARLAB 3D</h1><small>ROLL YOUR MOMENT</small></div></div><button class="iconbtn" id="sound" aria-label="Sesi aç veya kapat">♪</button></header>
+<p class="eyebrow">3 BOYUTLU ZAR DENEYİMİ</p><h2>Zarını seç. Atışını yap.</h2><p class="sub">Gerçek 3D modeller, akıcı animasyonlar.</p>
+<section class="stage"><canvas id="scene"></canvas><div class="stage-note" id="note">Zarlar seni bekliyor · Ekrana dokunup sahneyi çevirebilirsin</div></section>
+<div class="total"><span>TOPLAM SONUÇ</span><strong id="total">—</strong></div>
+<section class="panel"><p class="ptitle">ZAR TÜRÜ</p><div class="types" id="types">
+<button class="type" data-sides="4">D4<small>4 yüz</small></button><button class="type active" data-sides="6">D6<small>6 yüz</small></button><button class="type" data-sides="8">D8<small>8 yüz</small></button><button class="type" data-sides="10">D10<small>10 yüz</small></button><button class="type" data-sides="12">D12<small>12 yüz</small></button><button class="type" data-sides="20">D20<small>20 yüz</small></button>
+</div></section>
+<section class="panel"><div class="row"><div><p class="ptitle" style="margin:0 0 4px">ZAR ADEDİ</p><div class="hint">Bir kerede kaç zar atılsın?</div></div><div class="counter"><button id="minus">−</button><b id="count">2</b><button id="plus">+</button></div></div></section>
+<div class="actions"><button class="roll" id="roll">⚄ &nbsp; ZARLARI AT</button><button class="shake" id="shake">↝ SALLA</button></div>
+<section class="panel">
+  <div class="row"><div><p class="ptitle" style="margin:0 0 4px">ZAR KAPLAMALARI</p><div class="hint">Zarlarının görünümünü kişiselleştir</div></div><span class="premium-mark">✦ PREMIUM</span></div>
+  <div class="skin-grid" id="skinGrid" style="margin-top:12px">
+    <button class="skin-btn active" data-skin="classic"><span class="swatch" style="background:linear-gradient(135deg,#f8fbff,#9fb5d0)"></span>Klasik<small>Ücretsiz</small></button>
+    <button class="skin-btn locked" data-skin="gold"><span class="swatch" style="background:linear-gradient(135deg,#ffe9a6,#9c6420)"></span>Altın<small>✦ Premium</small></button>
+    <button class="skin-btn locked" data-skin="neon"><span class="swatch" style="background:linear-gradient(135deg,#24f5ff,#773cff)"></span>Neon<small>✦ Premium</small></button>
+    <button class="skin-btn locked" data-skin="silver"><span class="swatch" style="background:linear-gradient(135deg,#fff,#687b91)"></span>Gümüş<small>✦ Premium</small></button>
+    <button class="skin-btn locked" data-skin="ice"><span class="swatch" style="background:linear-gradient(135deg,#d9ffff,#4e9dc4)"></span>Buz<small>✦ Premium</small></button>
+    <button class="skin-btn locked" data-skin="carbon"><span class="swatch" style="background:linear-gradient(135deg,#596273,#090d16)"></span>Karbon<small>✦ Premium</small></button>
+  </div>
+  <div class="premium-state" id="skinStatus">Klasik kaplama seçili.</div>
+</section>
+<section class="panel">
+  <div class="row"><div><p class="ptitle" style="margin:0 0 4px">ZAR SESLERİ</p><div class="hint">Atış sesini seç</div></div><button class="iconbtn" id="soundPreview" aria-label="Seçili sesi dene">▶</button></div>
+  <div class="sound-options" id="soundOptions" style="margin-top:12px">
+    <button class="sound-choice active" data-sound="classic">Klasik</button>
+    <button class="sound-choice" data-sound="wood">Ahşap ✦</button>
+    <button class="sound-choice" data-sound="digital">Dijital ✦</button>
+  </div>
+  <div class="hint" id="soundStatus" style="margin-top:9px">Klasik ses seçili · Ses düğmesinden kapatabilirsin.</div>
+</section>
+
+<section class="panel"><div class="history-head"><p class="ptitle" style="margin:0 0 11px">SON ATIŞLAR</p><button class="clear" id="clear">GEÇMİŞİ TEMİZLE</button></div><div class="history" id="history"><div class="empty">Henüz atış yapılmadı.</div></div></section>
+
+<section class="premium-card" data-product-id="zarlab_premium_lifetime">
+  <div class="premium-top"><span class="premium-mark">✦ ZARLAB PREMIUM</span><span class="hint">KALICI ERİŞİM</span></div>
+  <h3>Zar deneyimini yükselt.</h3>
+  <p>Altın, neon, gümüş, buz ve karbon zar kaplamaları; özel ses paketleri ve temalar tek seferlik Premium ile açılacak.</p>
+  <button class="premium-open" id="premiumOpen">PREMIUM ÖZELLİKLERİNİ GÖR&nbsp; →</button>
+</section>
+
+<section class="panel"><div class="row"><div><p class="ptitle" style="margin:0 0 4px">RENK TEMASI</p><div class="hint">Sahnenin atmosferini değiştir</div></div><select id="theme"><option value="blue">Okyanus</option><option value="violet">Mor galaksi</option><option value="green">Zümrüt</option></select></div></section>
+<footer>ZARLAB 3D · ÖZGÜN DİJİTAL ZAR UYGULAMASI</footer>
+</div>
+<div class="premium-modal" id="premiumModal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+  <div class="premium-box">
+    <button class="premium-close" id="premiumClose" aria-label="Kapat">×</button>
+    <span class="premium-mark">✦ TEK SEFERLİK SATIN ALMA</span>
+    <h3 id="premiumTitle">ZarLab Premium</h3>
+    <p class="hint">Bir kez satın al, Premium özelliklerini kalıcı olarak kullan.</p>
+    <div class="premium-list">
+      <div><b>✦</b> Altın, neon ve metal zar kaplamaları</div>
+      <div><b>✦</b> Özel arka plan ve renk temaları</div>
+      <div><b>✦</b> Ek zar sesleri ve kişiselleştirme</div>
+      <div><b>✦</b> Reklamsız kullanım</div>
+      <div><b>✦</b> Satın alımı geri yükleme desteği</div>
+    </div>
+    <button class="premium-buy" id="premiumBuy" disabled>ANDROID SÜRÜMÜNDE SATIN ALMA AKTİF OLACAK</button>
+    <p class="premium-foot">Bu önizleme sürümüdür. Gerçek ödeme, Android uygulamasına Google Play Billing bağlandığında etkinleşecektir. Şu anda ücret alınmaz.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=id=>document.getElementById(id);
+let sides=6,count=2,muted=false,rolling=false,history=[],dice=[],scene,camera,renderer,stageGroup,raf=0;
+let currentSkin='classic',currentSound='classic',premiumUnlocked=false;
+const canvas=$('scene');
+function init(){
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,3.8,9.6);camera.lookAt(0,0,0);
+ renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xd9edff,0x27314c,2.1));
+ const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(-4,7,6);scene.add(key);
+ const rim=new THREE.PointLight(0x4a9fff,32,18);rim.position.set(4,3,-3);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshBasicMaterial({color:0x10233a,transparent:true,opacity:.36}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.35;scene.add(floor);
+ stageGroup=new THREE.Group();scene.add(stageGroup);
+ resize();window.addEventListener('resize',resize);animate();
+}
+function resize(){
+ if(!renderer)return;
+ const rect=canvas.getBoundingClientRect();
+ const w=Math.max(1,Math.round(rect.width||320));
+ const h=Math.max(1,Math.round(rect.height||280));
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+}
+function makeGeometry(n){
+ if(n===4)return new THREE.TetrahedronGeometry(1.12,0);
+ if(n===6)return new THREE.BoxGeometry(1.55,1.55,1.55);
+ if(n===8)return new THREE.OctahedronGeometry(1.18,0);
+ if(n===12)return new THREE.DodecahedronGeometry(1.17,0);
+ if(n===20)return new THREE.IcosahedronGeometry(1.2,0);
+ // D10: pentagonal bipyramid (10 triangular faces)
+ const verts=[],faces=[],R=1.12;
+ for(let i=0;i<5;i++){let a=2*Math.PI*i/5;verts.push(R*Math.cos(a),0.0,R*Math.sin(a))}
+ verts.push(0,1.28,0,0,-1.28,0);
+ for(let i=0;i<5;i++){let j=(i+1)%5;
+  // Keep both top and bottom triangles wound outward.
+  // Reversed winding prevents the standard material from culling faces.
+  faces.push(5,j,i,6,i,j);
+ }
+ return new THREE.PolyhedronGeometry(verts,faces,1.15,0);
+}
+
+function makeLabelTexture(text){
+ const c=document.createElement('canvas');
+ c.width=512;c.height=512;
+ const x=c.getContext('2d');
+ x.clearRect(0,0,512,512);
+ x.fillStyle='#14243a';
+ const twoDigits=String(text).length>1;
+ x.font=`900 ${twoDigits?270:350}px system-ui, sans-serif`;
+ x.textAlign='center';
+ x.textBaseline='middle';
+ x.shadowColor='rgba(255,255,255,.28)';
+ x.shadowBlur=3;
+ x.fillText(String(text),256,265);
+ const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=4;
+ return t;
+}
+
+
+function createDie(value,index){
+ const geo=makeGeometry(sides);
+ const skinStyles={
+   classic:{color:0xf4f7ff,roughness:.27,metalness:.06,emissive:0x000000,emissiveIntensity:0},
+   gold:{color:0xf0bd55,roughness:.2,metalness:.82,emissive:0x4a2600,emissiveIntensity:.12},
+   neon:{color:0x36dfff,roughness:.22,metalness:.35,emissive:0x153bff,emissiveIntensity:.55},
+   silver:{color:0xc8d3df,roughness:.18,metalness:.9,emissive:0x17202b,emissiveIntensity:.08},
+   ice:{color:0x9eeaff,roughness:.16,metalness:.28,emissive:0x1a7199,emissiveIntensity:.32},
+   carbon:{color:0x303b4d,roughness:.48,metalness:.62,emissive:0x080d18,emissiveIntensity:.08}
+  };
+  const style=skinStyles[currentSkin]||skinStyles.classic;
+  const mat=new THREE.MeshStandardMaterial({...style,flatShading:false});
+ const mesh=new THREE.Mesh(geo,mat);
+ const edges=new THREE.LineSegments(
+  new THREE.EdgesGeometry(geo,28),
+  new THREE.LineBasicMaterial({color:0x8298b7,transparent:true,opacity:.62})
+ );
+ mesh.add(edges);
+
+ // Group triangles that belong to the same flat polygon face.
+ // This prevents duplicate numerals on triangulated D12/D20 faces.
+ const pos=geo.getAttribute('position');
+ const idx=geo.index;
+ const triangleCount=idx ? idx.count/3 : pos.count/3;
+ const faceGroups=new Map();
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+ for(let f=0;f<triangleCount;f++){
+  const ia=idx?idx.getX(f*3):f*3;
+  const ib=idx?idx.getX(f*3+1):f*3+1;
+  const ic=idx?idx.getX(f*3+2):f*3+2;
+  a.fromBufferAttribute(pos,ia);
+  b.fromBufferAttribute(pos,ib);
+  c.fromBufferAttribute(pos,ic);
+  const normal=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+  const plane=normal.dot(a);
+  const key=[
+   Math.round(normal.x*1000),
+   Math.round(normal.y*1000),
+   Math.round(normal.z*1000),
+   Math.round(plane*1000)
+  ].join(':');
+  if(!faceGroups.has(key)){
+   faceGroups.set(key,{normal:normal.clone(),points:[],plane});
+  }
+  const face=faceGroups.get(key);
+  face.points.push(a.clone(),b.clone(),c.clone());
+ }
+
+ const faces=[...faceGroups.values()];
+ // The selected result is printed on a known face; that face is turned upward
+ // when the roll animation finishes so the visual result matches the score.
+ const selectedFaceNormal=(faces[Math.min(value-1,faces.length-1)]||faces[0]).normal.clone();
+ faces.forEach((face,faceIndex)=>{
+  const center=new THREE.Vector3();
+  face.points.forEach(point=>center.add(point));
+  center.multiplyScalar(1/face.points.length);
+
+  // A real plane, aligned with the polygon normal (not a camera-facing sprite).
+  const labelTexture=makeLabelTexture(faceIndex+1);
+  const labelMaterial=new THREE.MeshBasicMaterial({
+   map:labelTexture,
+   transparent:true,
+   depthTest:true,
+   depthWrite:false,
+   side:THREE.DoubleSide,
+   polygonOffset:true,
+   polygonOffsetFactor:-2
+  });
+  const sizeBySides={4:.27,6:.43,8:.35,10:.34,12:.35,20:.29};
+  const labelSize=sizeBySides[sides]||.32;
+  const label=new THREE.Mesh(
+   new THREE.PlaneGeometry(labelSize,labelSize),
+   labelMaterial
+  );
+  label.position.copy(center).addScaledVector(face.normal,.018);
+  label.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),face.normal);
+  mesh.add(label);
+ });
+
+ const group=new THREE.Group();
+ group.add(mesh);
+ group.position.x=(index-(count-1)/2)*2.05;
+ group.position.y=.2+Math.random()*.45;
+ group.userData={mesh,value,selectedFaceNormal,spin:Math.random()*5+5,moving:false};
+ return group;
+}
+
+function clearDice(){for(const d of dice){stageGroup.remove(d);d.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}dice=[]}
+function randomInt(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max+1}
+function playSound(kind=currentSound){
+ if(muted)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),now=ctx.currentTime;
+  const tone=(freq,start,duration,type='sine',volume=.07,endFreq=null)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
+   o.frequency.setValueAtTime(freq,now+start);
+   if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,now+start+duration);
+   g.gain.setValueAtTime(.0001,now+start);g.gain.exponentialRampToValueAtTime(volume,now+start+.012);
+   g.gain.exponentialRampToValueAtTime(.0001,now+start+duration);
+   o.connect(g);g.connect(ctx.destination);o.start(now+start);o.stop(now+start+duration+.02);
+  };
+  if(kind==='wood'){tone(150,0,.12,'triangle',.09,75);tone(95,.1,.18,'triangle',.06,48);}
+  else if(kind==='digital'){tone(520,0,.07,'square',.035,260);tone(740,.08,.1,'sine',.04,390);tone(310,.18,.12,'triangle',.04,180);}
+  else{tone(210,0,.18,'sine',.09,75);tone(125,.12,.12,'triangle',.035,65);}
+  setTimeout(()=>ctx.close(),650);
+ }catch(e){}
+}
+function beep(){playSound();}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
+
+// Zarın üzerine dokunup sürükleyerek yalnızca o zarı çevirebilme.
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let grabbedDie = null, lastPointer = null, movedPointer = false;
+function pointerPosition(ev){
+ const r=canvas.getBoundingClientRect();
+ pointer.x=((ev.clientX-r.left)/r.width)*2-1;
+ pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+}
+canvas.addEventListener('pointerdown',ev=>{
+ pointerPosition(ev);raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(dice.map(d=>d.userData.mesh),true);
+ if(!hits.length)return;
+ let obj=hits[0].object;
+ while(obj && !dice.some(d=>d.userData.mesh===obj))obj=obj.parent;
+ if(!obj)return;
+ grabbedDie=dice.find(d=>d.userData.mesh===obj);
+ if(!grabbedDie)return;
+ movedPointer=false;lastPointer={x:ev.clientX,y:ev.clientY};
+ grabbedDie.userData.moving=false;
+ canvas.setPointerCapture(ev.pointerId);
+});
+canvas.addEventListener('pointermove',ev=>{
+ if(!grabbedDie||!lastPointer)return;
+ const dx=ev.clientX-lastPointer.x,dy=ev.clientY-lastPointer.y;
+ if(Math.abs(dx)+Math.abs(dy)>1)movedPointer=true;
+ grabbedDie.rotation.y+=dx*.012;
+ grabbedDie.rotation.x+=dy*.012;
+ lastPointer={x:ev.clientX,y:ev.clientY};
+});
+function releasePointer(){
+ if(grabbedDie && movedPointer)$('note').textContent='Zarı parmağınla çevirebilirsin · Atışa hazır';
+ grabbedDie=null;lastPointer=null;
+}
+canvas.addEventListener('pointerup',releasePointer);
+canvas.addEventListener('pointercancel',releasePointer);
+
+function animate(){raf=requestAnimationFrame(animate);const t=performance.now()*.001;for(const d of dice){if(d.userData.moving){d.rotation.x+=.035*d.userData.spin;d.rotation.y+=.047*d.userData.spin;d.position.y=.18+Math.abs(Math.sin(t*7+d.position.x))*0.22}}renderer.render(scene,camera)}
+function renderHistory(){const root=$('history');root.innerHTML='';if(!history.length){root.innerHTML='<div class="empty">Henüz atış yapılmadı.</div>';return}history.slice(0,6).forEach(h=>{const el=document.createElement('div');el.className='item';const left=document.createElement('span');left.textContent=`${h.time} · ${h.count}×D${h.sides}`;const right=document.createElement('b');right.textContent=h.values.join(' + ')+' = '+h.total;el.append(left,right);root.append(el)})}
+function roll(){
+ if(rolling)return;rolling=true;$('roll').disabled=true;
+ const vals=Array.from({length:count},()=>randomInt(sides)),sum=vals.reduce((a,b)=>a+b,0);clearDice();
+ vals.forEach((v,i)=>{const d=createDie(v,i);stageGroup.add(d);dice.push(d)});
+ // Give each solid a distinct final orientation while keeping the tumble playful.
+ dice.forEach(d=>{d.userData.moving=true;d.userData.mesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI)});
+ $('total').textContent=sum;$('note').textContent=vals.map((v,i)=>`ZAR ${i+1}: ${v}`).join('   ·   ')+' · ÇEVİRMEK İÇİN SÜRÜKLE';
+ history.unshift({sides,count,values:vals,total:sum,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});renderHistory();beep();
+ setTimeout(()=>{
+  dice.forEach(d=>{
+   d.userData.moving=false;
+   d.rotation.set(0,0,0);
+   d.userData.mesh.quaternion.setFromUnitVectors(
+    d.userData.selectedFaceNormal,
+    new THREE.Vector3(0,1,0)
+   );
+   d.position.y=.1;
+  });
+  rolling=false;
+  $('roll').disabled=false;
+ },1050);
+}
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-sides]');if(!b)return;sides=+b.dataset.sides;document.querySelectorAll('.type').forEach(x=>x.classList.toggle('active',x===b));$('total').textContent='—';$('note').textContent=`D${sides} seçildi · Atışa hazır`;clearDice()});
+$('minus').onclick=()=>{count=Math.max(1,count-1);$('count').textContent=count};
+$('plus').onclick=()=>{count=Math.min(6,count+1);$('count').textContent=count};
+$('roll').onclick=roll;$('shake').onclick=roll;
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫̸':'♪';toast(muted?'Ses kapatıldı':'Ses açıldı');$('soundStatus').textContent=muted?'Sesler kapalı.':'Sesler açık · '+currentSound+' paketi.'};
+$('clear').onclick=()=>{history=[];renderHistory();toast('Atış geçmişi temizlendi')};
+$('theme').onchange=e=>document.body.className=e.target.value==='blue'?'':e.target.value;
+let lastShake=0;window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;const force=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0),now=Date.now();if(force>29&&now-lastShake>1400){lastShake=now;roll()}});
+
+
+$('skinGrid').addEventListener('click',e=>{
+ const b=e.target.closest('[data-skin]');if(!b)return;
+ const skin=b.dataset.skin;
+ if(skin!=='classic'&&!premiumUnlocked){toast('Bu kaplama Premium ile açılır');$('premiumModal').classList.add('show');return;}
+ currentSkin=skin;
+ document.querySelectorAll('.skin-btn').forEach(x=>x.classList.toggle('active',x===b));
+ $('skinStatus').textContent=b.textContent.trim().split('\n')[0]+' kaplama seçili.';
+ if(dice.length)roll();
+});
+$('soundOptions').addEventListener('click',e=>{
+ const b=e.target.closest('[data-sound]');if(!b)return;
+ const sound=b.dataset.sound;
+ if(sound!=='classic'&&!premiumUnlocked){toast('Bu ses paketi Premium ile açılır');$('premiumModal').classList.add('show');return;}
+ currentSound=sound;
+ document.querySelectorAll('.sound-choice').forEach(x=>x.classList.toggle('active',x===b));
+ $('soundStatus').textContent=b.textContent.trim()+' ses seçili.';
+ playSound();
+});
+$('soundPreview').onclick=()=>playSound();
+
+$('premiumOpen').onclick=()=>$('premiumModal').classList.add('show');
+$('premiumClose').onclick=()=>$('premiumModal').classList.remove('show');
+$('premiumModal').addEventListener('click',e=>{if(e.target===$('premiumModal'))$('premiumModal').classList.remove('show')});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')$('premiumModal').classList.remove('show')});
+// Kalıcı ürün kimliği: Google Play Console'da zarlab_premium_lifetime olarak oluşturulacak.
+// Gerçek satın alma, Android paketine Google Play Billing entegre edilince etkinleştirilecek.
+
+try{init();$('note').textContent='3D sahne hazır · Zarları sürükleyerek çevirebilirsin';}catch(err){console.error(err);$('note').textContent='3D başlatılamadı. İnternet bağlantını kontrol et.';toast('3D motoru yüklenemedi')}
+</script>
+</body></html>
