@@ -1,0 +1,12 @@
+
+{
+  "name": "ZarLab 3D",
+  "short_name": "ZarLab",
+  "description": "3D zar atma uygulaması",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101522",
+  "theme_color": "#101522"
+}
