@@ -1,5 +1,5 @@
-
 {
+  "id": "./",
   "name": "ZarLab 3D",
   "short_name": "ZarLab",
   "description": "3D zar atma uygulaması",
@@ -8,5 +8,21 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#101522",
-  "theme_color": "#101522"
+  "theme_color": "#101522",
+  "lang": "tr",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "./zarlab-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./zarlab-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
