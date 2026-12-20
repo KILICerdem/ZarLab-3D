@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.kilicerdem.twa",
+      "sha256_cert_fingerprints": [
+        "45:35:63:34:8A:71:BB:C5:47:D5:E0:6B:CC:16:E9:6F:D6:8A:EA:71:DF:11:05:C1:0E:1F:51:F3:1C:97:10:FD"
+      ]
+    }
+  }
+]
