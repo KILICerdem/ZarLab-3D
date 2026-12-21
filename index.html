@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#101522">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d19">
@@ -50,6 +48,10 @@ select{background:#1b2b43;color:white;border:1px solid var(--line);border-radius
 .skin-btn small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .skin-btn.active{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
 .skin-btn.locked{border-color:#8d6b3d}
+.skin-btn[data-skin="gold"] .swatch{background:linear-gradient(135deg,#fff0b8 0%,#e7b84f 48%,#805018 100%)!important}
+.skin-btn[data-skin="silver"] .swatch{background:linear-gradient(135deg,#ffffff 0%,#cbd5e1 48%,#65758b 100%)!important}
+.skin-btn[data-skin="carbon"] .swatch{background:linear-gradient(135deg,#68758a 0%,#263244 48%,#080d17 100%)!important}
+.skin-btn small{color:#c1cde0}
 .sound-options{display:flex;gap:7px;flex-wrap:wrap}
 .sound-choice{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#ffffff08;color:var(--txt);font-size:11px;font-weight:750}
 .sound-choice.active{border-color:var(--a);background:color-mix(in srgb,var(--a) 18%,transparent)}
@@ -126,7 +128,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $=id=>document.getElementById(id);
 let sides=6,count=2,muted=false,rolling=false,history=[],dice=[],scene,camera,renderer,stageGroup,raf=0;
-let currentSkin='classic',currentSound='classic',premiumUnlocked=true;
+let currentSkin='classic',currentSound='classic',premiumUnlocked=false;
 const canvas=$('scene');
 function init(){
  scene=new THREE.Scene();
@@ -166,22 +168,26 @@ function makeGeometry(n){
  return new THREE.PolyhedronGeometry(verts,faces,1.15,0);
 }
 
-function makeLabelTexture(text){
+function makeLabelTexture(text,ink='#14243a'){
  const c=document.createElement('canvas');
- c.width=512;c.height=512;
+ c.width=768;c.height=768;
  const x=c.getContext('2d');
- x.clearRect(0,0,512,512);
- x.fillStyle='#14243a';
+ x.clearRect(0,0,768,768);
  const twoDigits=String(text).length>1;
- x.font=`900 ${twoDigits?270:350}px system-ui, sans-serif`;
+ x.font=`900 ${twoDigits?390:510}px system-ui, sans-serif`;
  x.textAlign='center';
  x.textBaseline='middle';
- x.shadowColor='rgba(255,255,255,.28)';
- x.shadowBlur=3;
- x.fillText(String(text),256,265);
+ x.lineJoin='round';
+ x.lineWidth=16;
+ x.strokeStyle=ink==='#f7fbff'?'rgba(0,0,0,.52)':'rgba(255,255,255,.42)';
+ x.strokeText(String(text),384,398);
+ x.fillStyle=ink;
+ x.shadowColor=ink==='#f7fbff'?'rgba(0,0,0,.45)':'rgba(255,255,255,.28)';
+ x.shadowBlur=7;
+ x.fillText(String(text),384,398);
  const t=new THREE.CanvasTexture(c);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=4;
+ t.anisotropy=8;
  return t;
 }
 
@@ -189,19 +195,22 @@ function makeLabelTexture(text){
 function createDie(value,index){
  const geo=makeGeometry(sides);
  const skinStyles={
-   classic:{color:0xf4f7ff,roughness:.27,metalness:.06,emissive:0x000000,emissiveIntensity:0},
-   gold:{color:0xf0bd55,roughness:.2,metalness:.82,emissive:0x4a2600,emissiveIntensity:.12},
-   neon:{color:0x36dfff,roughness:.22,metalness:.35,emissive:0x153bff,emissiveIntensity:.55},
-   silver:{color:0xc8d3df,roughness:.18,metalness:.9,emissive:0x17202b,emissiveIntensity:.08},
-   ice:{color:0x9eeaff,roughness:.16,metalness:.28,emissive:0x1a7199,emissiveIntensity:.32},
-   carbon:{color:0x303b4d,roughness:.48,metalness:.62,emissive:0x080d18,emissiveIntensity:.08}
+   classic:{color:0xf4f7ff,roughness:.27,metalness:.06,emissive:0x000000,emissiveIntensity:0,label:'#14243a',edge:0x8298b7},
+   gold:{color:0xffd36b,roughness:.24,metalness:.72,emissive:0x5a3100,emissiveIntensity:.16,label:'#392000',edge:0xffdf91},
+   neon:{color:0x36dfff,roughness:.22,metalness:.35,emissive:0x153bff,emissiveIntensity:.55,label:'#07152b',edge:0x9af7ff},
+   silver:{color:0xe1e8f0,roughness:.24,metalness:.72,emissive:0x202b3a,emissiveIntensity:.12,label:'#17212d',edge:0xffffff},
+   ice:{color:0xb8f0ff,roughness:.2,metalness:.28,emissive:0x1a7199,emissiveIntensity:.32,label:'#073047',edge:0xd5fbff},
+   carbon:{color:0x303b4d,roughness:.48,metalness:.62,emissive:0x101827,emissiveIntensity:.12,label:'#f7fbff',edge:0xa9bad0}
   };
   const style=skinStyles[currentSkin]||skinStyles.classic;
-  const mat=new THREE.MeshStandardMaterial({...style,flatShading:false});
+  const mat=new THREE.MeshStandardMaterial({
+   color:style.color,roughness:style.roughness,metalness:style.metalness,
+   emissive:style.emissive,emissiveIntensity:style.emissiveIntensity,flatShading:false
+  });
  const mesh=new THREE.Mesh(geo,mat);
  const edges=new THREE.LineSegments(
   new THREE.EdgesGeometry(geo,28),
-  new THREE.LineBasicMaterial({color:0x8298b7,transparent:true,opacity:.62})
+  new THREE.LineBasicMaterial({color:style.edge,transparent:true,opacity:.82})
  );
  mesh.add(edges);
 
@@ -244,7 +253,7 @@ function createDie(value,index){
   center.multiplyScalar(1/face.points.length);
 
   // A real plane, aligned with the polygon normal (not a camera-facing sprite).
-  const labelTexture=makeLabelTexture(faceIndex+1);
+  const labelTexture=makeLabelTexture(faceIndex+1,style.label);
   const labelMaterial=new THREE.MeshBasicMaterial({
    map:labelTexture,
    transparent:true,
@@ -267,31 +276,80 @@ function createDie(value,index){
 
  const group=new THREE.Group();
  group.add(mesh);
- group.position.x=(index-(count-1)/2)*2.05;
- group.position.y=.2+Math.random()*.45;
- group.userData={mesh,value,selectedFaceNormal,spin:Math.random()*5+5,moving:false};
+ let baseY=.2+Math.random()*.45;
+ if(count>=5){
+  const row=Math.floor(index/3);
+  const inRow=index%3;
+  const itemsInRow=(count===5&&row===1)?2:3;
+  group.position.x=(inRow-(itemsInRow-1)/2)*2.05;
+  baseY=row===0?.86:-.86;
+  group.scale.setScalar(.86);
+ }else{
+  group.position.x=(index-(count-1)/2)*2.05;
+ }
+ group.position.y=baseY;
+ group.userData={mesh,value,selectedFaceNormal,spin:Math.random()*5+5,moving:false,baseY};
  return group;
 }
 
 function clearDice(){for(const d of dice){stageGroup.remove(d);d.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}dice=[]}
 function randomInt(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max+1}
+let audioContext=null,audioMaster=null;
+function getAudio(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)throw new Error('Web Audio desteklenmiyor');
+ if(!audioContext){
+  audioContext=new C();
+  const compressor=audioContext.createDynamicsCompressor();
+  compressor.threshold.setValueAtTime(-18,audioContext.currentTime);
+  compressor.knee.setValueAtTime(18,audioContext.currentTime);
+  compressor.ratio.setValueAtTime(4,audioContext.currentTime);
+  compressor.attack.setValueAtTime(.004,audioContext.currentTime);
+  compressor.release.setValueAtTime(.18,audioContext.currentTime);
+  audioMaster=audioContext.createGain();
+  audioMaster.gain.value=.95;
+  audioMaster.connect(compressor);
+  compressor.connect(audioContext.destination);
+ }
+ if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ return audioContext;
+}
 function playSound(kind=currentSound){
  if(muted)return;
  try{
-  const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),now=ctx.currentTime;
-  const tone=(freq,start,duration,type='sine',volume=.07,endFreq=null)=>{
-   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
-   o.frequency.setValueAtTime(freq,now+start);
+  const ctx=getAudio(),now=ctx.currentTime;
+  const tone=(freq,start,duration,type='sine',volume=.18,endFreq=null)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type;o.frequency.setValueAtTime(freq,now+start);
    if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,now+start+duration);
-   g.gain.setValueAtTime(.0001,now+start);g.gain.exponentialRampToValueAtTime(volume,now+start+.012);
+   g.gain.setValueAtTime(.0001,now+start);
+   g.gain.exponentialRampToValueAtTime(volume,now+start+.009);
    g.gain.exponentialRampToValueAtTime(.0001,now+start+duration);
-   o.connect(g);g.connect(ctx.destination);o.start(now+start);o.stop(now+start+duration+.02);
+   o.connect(g);g.connect(audioMaster);o.start(now+start);o.stop(now+start+duration+.025);
   };
-  if(kind==='wood'){tone(150,0,.12,'triangle',.09,75);tone(95,.1,.18,'triangle',.06,48);}
-  else if(kind==='digital'){tone(520,0,.07,'square',.035,260);tone(740,.08,.1,'sine',.04,390);tone(310,.18,.12,'triangle',.04,180);}
-  else{tone(210,0,.18,'sine',.09,75);tone(125,.12,.12,'triangle',.035,65);}
-  setTimeout(()=>ctx.close(),650);
- }catch(e){}
+  const impact=(start,duration=.09,volume=.22,frequency=850)=>{
+   const length=Math.max(1,Math.floor(ctx.sampleRate*duration));
+   const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*fade;}
+   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   source.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(frequency,now+start);
+   gain.gain.setValueAtTime(.0001,now+start);
+   gain.gain.exponentialRampToValueAtTime(volume,now+start+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+start+duration);
+   source.connect(filter);filter.connect(gain);gain.connect(audioMaster);
+   source.start(now+start);source.stop(now+start+duration+.02);
+  };
+  if(kind==='wood'){
+   impact(0,.105,.28,1250);tone(175,0,.14,'triangle',.20,82);
+   impact(.105,.09,.20,950);tone(112,.11,.16,'triangle',.14,58);impact(.22,.07,.13,700);
+  }else if(kind==='digital'){
+   tone(620,0,.075,'square',.10,310);tone(880,.075,.095,'sine',.13,440);
+   tone(440,.17,.12,'triangle',.11,220);impact(.03,.045,.10,2600);
+  }else{
+   impact(0,.10,.25,1450);tone(205,0,.19,'triangle',.22,78);
+   impact(.09,.085,.20,1150);tone(132,.105,.16,'sine',.14,62);impact(.20,.07,.14,900);
+  }
+ }catch(e){console.warn('Ses oynatılamadı:',e)}
 }
 function beep(){playSound();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
@@ -333,7 +391,7 @@ function releasePointer(){
 canvas.addEventListener('pointerup',releasePointer);
 canvas.addEventListener('pointercancel',releasePointer);
 
-function animate(){raf=requestAnimationFrame(animate);const t=performance.now()*.001;for(const d of dice){if(d.userData.moving){d.rotation.x+=.035*d.userData.spin;d.rotation.y+=.047*d.userData.spin;d.position.y=.18+Math.abs(Math.sin(t*7+d.position.x))*0.22}}renderer.render(scene,camera)}
+function animate(){raf=requestAnimationFrame(animate);const t=performance.now()*.001;for(const d of dice){if(d.userData.moving){d.rotation.x+=.035*d.userData.spin;d.rotation.y+=.047*d.userData.spin;d.position.y=d.userData.baseY+Math.abs(Math.sin(t*7+d.position.x))*0.22}}renderer.render(scene,camera)}
 function renderHistory(){const root=$('history');root.innerHTML='';if(!history.length){root.innerHTML='<div class="empty">Henüz atış yapılmadı.</div>';return}history.slice(0,6).forEach(h=>{const el=document.createElement('div');el.className='item';const left=document.createElement('span');left.textContent=`${h.time} · ${h.count}×D${h.sides}`;const right=document.createElement('b');right.textContent=h.values.join(' + ')+' = '+h.total;el.append(left,right);root.append(el)})}
 function roll(){
  if(rolling)return;rolling=true;$('roll').disabled=true;
@@ -347,11 +405,12 @@ function roll(){
   dice.forEach(d=>{
    d.userData.moving=false;
    d.rotation.set(0,0,0);
+   const towardCamera=camera.position.clone().sub(d.position).normalize();
    d.userData.mesh.quaternion.setFromUnitVectors(
     d.userData.selectedFaceNormal,
-    new THREE.Vector3(0,1,0)
+    towardCamera
    );
-   d.position.y=.1;
+   d.position.y=d.userData.baseY;
   });
   rolling=false;
   $('roll').disabled=false;
@@ -396,11 +455,4 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')$('premiumModal').clas
 
 try{init();$('note').textContent='3D sahne hazır · Zarları sürükleyerek çevirebilirsin';}catch(err){console.error(err);$('note').textContent='3D başlatılamadı. İnternet bağlantını kontrol et.';toast('3D motoru yüklenemedi')}
 </script>
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-  </script>
 </body></html>
