@@ -97,11 +97,11 @@ select{background:#1b2b43;color:white;border:1px solid var(--line);border-radius
 <section class="premium-card" data-product-id="zarlab_premium_lifetime">
   <div class="premium-top"><span class="premium-mark">✦ ZARLAB PREMIUM</span><span class="hint">KALICI ERİŞİM</span></div>
   <h3>Zar deneyimini yükselt.</h3>
-  <p>Altın, neon, gümüş, buz ve karbon zar kaplamaları; özel ses paketleri ve temalar tek seferlik Premium ile açılacak.</p>
+  <p>Altın, neon, gümüş, buz ve karbon zar kaplamaları; Mor galaksi ve Zümrüt renk temaları; özel ses paketleri tek seferlik Premium ile açılacak.</p>
   <button class="premium-open" id="premiumOpen">PREMIUM ÖZELLİKLERİNİ GÖR&nbsp; →</button>
 </section>
 
-<section class="panel"><div class="row"><div><p class="ptitle" style="margin:0 0 4px">RENK TEMASI</p><div class="hint">Sahnenin atmosferini değiştir</div></div><select id="theme"><option value="blue">Okyanus</option><option value="violet">Mor galaksi</option><option value="green">Zümrüt</option></select></div></section>
+<section class="panel"><div class="row"><div><p class="ptitle" style="margin:0 0 4px">RENK TEMASI <span style="color:#f3c77b">✦ PREMIUM</span></p><div class="hint">Okyanus ücretsiz · Diğer temalar Premium</div></div><select id="theme"><option value="blue">Okyanus · Ücretsiz</option><option value="violet">Mor galaksi · Premium</option><option value="green">Zümrüt · Premium</option></select></div></section>
 <footer>ZARLAB 3D · ÖZGÜN DİJİTAL ZAR UYGULAMASI</footer>
 </div>
 <div class="premium-modal" id="premiumModal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
@@ -128,7 +128,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $=id=>document.getElementById(id);
 let sides=6,count=2,muted=false,rolling=false,history=[],dice=[],scene,camera,renderer,stageGroup,raf=0;
-let currentSkin='classic',currentSound='classic',premiumUnlocked=true;
+let currentSkin='classic',currentSound='classic',premiumUnlocked=false;
 const canvas=$('scene');
 function init(){
  scene=new THREE.Scene();
@@ -301,13 +301,13 @@ function getAudio(){
  if(!audioContext){
   audioContext=new C();
   const compressor=audioContext.createDynamicsCompressor();
-  compressor.threshold.setValueAtTime(-18,audioContext.currentTime);
-  compressor.knee.setValueAtTime(18,audioContext.currentTime);
-  compressor.ratio.setValueAtTime(4,audioContext.currentTime);
-  compressor.attack.setValueAtTime(.004,audioContext.currentTime);
-  compressor.release.setValueAtTime(.18,audioContext.currentTime);
+  compressor.threshold.setValueAtTime(-16,audioContext.currentTime);
+  compressor.knee.setValueAtTime(8,audioContext.currentTime);
+  compressor.ratio.setValueAtTime(8,audioContext.currentTime);
+  compressor.attack.setValueAtTime(.003,audioContext.currentTime);
+  compressor.release.setValueAtTime(.22,audioContext.currentTime);
   audioMaster=audioContext.createGain();
-  audioMaster.gain.value=.95;
+  audioMaster.gain.value=1.8;
   audioMaster.connect(compressor);
   compressor.connect(audioContext.destination);
  }
@@ -340,14 +340,33 @@ function playSound(kind=currentSound){
    source.start(now+start);source.stop(now+start+duration+.02);
   };
   if(kind==='wood'){
-   impact(0,.105,.28,1250);tone(175,0,.14,'triangle',.20,82);
-   impact(.105,.09,.20,950);tone(112,.11,.16,'triangle',.14,58);impact(.22,.07,.13,700);
+   // Kuru, tok ahşap zar/masa çarpışması: kısa gürültü darbeleri ve ahşap rezonansları.
+   const woodKnock=(start,duration,volume,center)=>{
+    const length=Math.max(1,Math.floor(ctx.sampleRate*duration));
+    const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){
+     const t=i/ctx.sampleRate,fade=Math.exp(-t*58);
+     data[i]=(Math.random()*2-1)*fade*(.72+.28*Math.sin(2*Math.PI*center*t));
+    }
+    const source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),gain=ctx.createGain();
+    source.buffer=buffer;band.type='bandpass';band.frequency.setValueAtTime(center,now+start);band.Q.value=1.15;
+    low.type='lowpass';low.frequency.setValueAtTime(1900,now+start);
+    gain.gain.setValueAtTime(.0001,now+start);
+    gain.gain.exponentialRampToValueAtTime(volume,now+start+.0025);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+start+duration);
+    source.connect(band);band.connect(low);low.connect(gain);gain.connect(audioMaster);
+    source.start(now+start);source.stop(now+start+duration+.015);
+   };
+   // Ahşap paketi: ses seviyesi bir kademe daha yükseltildi.
+   woodKnock(0,.075,.72,620);tone(245,0,.115,'triangle',.40,128);
+   woodKnock(.082,.062,.58,880);tone(385,.085,.075,'sine',.20,210);
+   woodKnock(.17,.085,.46,510);tone(168,.17,.12,'triangle',.28,92);
   }else if(kind==='digital'){
-   tone(620,0,.075,'square',.10,310);tone(880,.075,.095,'sine',.13,440);
-   tone(440,.17,.12,'triangle',.11,220);impact(.03,.045,.10,2600);
+   tone(620,0,.075,'square',.18,310);tone(880,.075,.095,'sine',.22,440);
+   tone(440,.17,.12,'triangle',.18,220);impact(.03,.045,.17,2600);
   }else{
-   impact(0,.10,.25,1450);tone(205,0,.19,'triangle',.22,78);
-   impact(.09,.085,.20,1150);tone(132,.105,.16,'sine',.14,62);impact(.20,.07,.14,900);
+   impact(0,.10,.42,1450);tone(205,0,.19,'triangle',.38,78);
+   impact(.09,.085,.34,1150);tone(132,.105,.16,'sine',.25,62);impact(.20,.07,.25,900);
   }
  }catch(e){console.warn('Ses oynatılamadı:',e)}
 }
@@ -422,7 +441,16 @@ $('plus').onclick=()=>{count=Math.min(6,count+1);$('count').textContent=count};
 $('roll').onclick=roll;$('shake').onclick=roll;
 $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫̸':'♪';toast(muted?'Ses kapatıldı':'Ses açıldı');$('soundStatus').textContent=muted?'Sesler kapalı.':'Sesler açık · '+currentSound+' paketi.'};
 $('clear').onclick=()=>{history=[];renderHistory();toast('Atış geçmişi temizlendi')};
-$('theme').onchange=e=>document.body.className=e.target.value==='blue'?'':e.target.value;
+$('theme').onchange=e=>{
+  const chosen=e.target.value;
+  if(chosen!=='blue'&&!premiumUnlocked){
+    e.target.value='blue';
+    $('premiumModal').classList.add('show');
+    toast('Bu renk teması Premium ile açılır');
+    return;
+  }
+  document.body.className=chosen==='blue'?'':chosen;
+};
 let lastShake=0;window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;const force=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0),now=Date.now();if(force>29&&now-lastShake>1400){lastShake=now;roll()}});
 
 
