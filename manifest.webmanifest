@@ -1,17 +1,15 @@
+
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
+  "id": "/ZarLab-3D/",
   "name": "ZarLab 3D",
-  "orientation": "any",
-  "scope": "/https://kilicerdem.github.io/ZarLab-3D/",
-  "short_name": "ZarLab 3D",
-  "start_url": "/https://kilicerdem.github.io/ZarLab-3D/",
-  "theme_color": "#080d19",
-  "id": "com.erdem.zarlab3d",
+  "short_name": "ZarLab3D",
   "description": "ZarLab 3D, farklı zar türleriyle gerçekçi 3D zar atma deneyimi sunan bir uygulamadır.",
   "lang": "tr",
-  "categories": [
-    "games"
-  ]
+  "start_url": "/ZarLab-3D/",
+  "scope": "/ZarLab-3D/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "categories": ["games"]
 }
