@@ -6,6 +6,8 @@
   "description": "ZarLab 3D, farklı zar türleriyle gerçekçi 3D zar atma deneyimi sunan bir uygulamadır.",
   "lang": "tr",
   "start_url": "/ZarLab-3D/",
+  "scope": "/ZarLab-3D/", 
+  "lang": "tr",
   "scope": "/ZarLab-3D/",
   "display": "standalone",
   "orientation": "any",
