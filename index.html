@@ -128,7 +128,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $=id=>document.getElementById(id);
 let sides=6,count=2,muted=false,rolling=false,history=[],dice=[],scene,camera,renderer,stageGroup,raf=0;
-let currentSkin='classic',currentSound='classic',premiumUnlocked=false;
+let currentSkin='classic',currentSound='classic',premiumUnlocked=true;
 const canvas=$('scene');
 function init(){
  scene=new THREE.Scene();
